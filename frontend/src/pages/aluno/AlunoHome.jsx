@@ -1,45 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAutoAnimate } from '@formkit/auto-animate/react'
-import { CalendarDays, Wallet, Scale, Copy, Check, AlertTriangle } from 'lucide-react'
+import { Wallet, Scale, Copy, Check, AlertTriangle } from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient'
 import { PIX_CHAVE, PIX_NOME, PIX_BANCO } from '../../lib/pix'
 import { valorComJuro, statusDaMensalidade } from '../../domain/mensalidade'
-
-const NOMES_DIAS = { terca: 'Terça', quarta: 'Quarta', quinta: 'Quinta' }
-const ORDEM_DIAS = { terca: 1, quarta: 2, quinta: 3 }
-
-function inicioDaSemana() {
-  const hoje = new Date()
-  const diaSemana = hoje.getDay()
-  const diferenca = diaSemana === 0 ? -6 : 1 - diaSemana
-  const segunda = new Date(hoje)
-  segunda.setDate(hoje.getDate() + diferenca)
-  segunda.setHours(0, 0, 0, 0)
-  return segunda
-}
-
-function dataDoTreino(diaSemana, horario) {
-  const base = inicioDaSemana()
-  const data = new Date(base)
-  data.setDate(base.getDate() + ORDEM_DIAS[diaSemana])
-  const hora = Number(horario.slice(0, 2))
-  data.setHours(hora, 0, 0, 0)
-  return data
-}
-
-function proximoTreino(horarios) {
-  const agora = Date.now()
-  let proximo = null
-  for (const h of horarios) {
-    const data = dataDoTreino(h.dia_semana, h.horario)
-    const diffMs = data.getTime() - agora
-    if (diffMs > 0 && (!proximo || diffMs < proximo.diffMs)) {
-      proximo = { ...h, diffMs, hoje: data.toDateString() === new Date().toDateString() }
-    }
-  }
-  return proximo
-}
 
 function selo(status) {
   if (status === 'pago') return 'bg-sucesso-light text-sucesso'
@@ -53,7 +18,6 @@ function primeiroNome(nome) {
 
 function AlunoHome() {
   const [aluno, setAluno] = useState(null)
-  const [horarios, setHorarios] = useState([])
   const [mensalidade, setMensalidade] = useState(null)
   const [historicoPesoRecente, setHistoricoPesoRecente] = useState([])
   const [carregando, setCarregando] = useState(true)
@@ -79,9 +43,6 @@ function AlunoHome() {
         .eq('id', perfil.aluno_id)
         .single()
       setAluno(alunoData)
-
-      const { data: horariosData } = await supabase.rpc('meus_horarios')
-      setHorarios(horariosData || [])
 
       const hoje = new Date()
       const mesReferencia = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-01`
@@ -119,7 +80,6 @@ function AlunoHome() {
 
   const [ultimoPeso, pesoAnterior] = historicoPesoRecente
   const variacaoPeso = ultimoPeso && pesoAnterior ? ultimoPeso.peso - pesoAnterior.peso : null
-  const proximo = proximoTreino(horarios)
   const statusMensalidade = mensalidade ? statusDaMensalidade(mensalidade) : null
 
   return (
@@ -139,27 +99,16 @@ function AlunoHome() {
         </Link>
       )}
 
-      <div className="flex flex-wrap gap-2 mb-4">
-        <Link to="/horario">
-          <div className="flex items-center gap-1.5 bg-campo-light text-campo-dark text-xs font-semibold rounded-full pl-2.5 pr-3 py-1.5 hover:brightness-95 active:scale-[0.97] transition-all cursor-pointer">
-            <CalendarDays size={14} className="shrink-0" />
-            {proximo
-              ? proximo.hoje
-                ? `Treino hoje às ${proximo.horario}`
-                : `Próximo treino: ${NOMES_DIAS[proximo.dia_semana]} ${proximo.horario}`
-              : 'Sem treino agendado, toque para agendar'}
-          </div>
-        </Link>
-
-        {statusMensalidade === 'vencendo' && (
+      {statusMensalidade === 'vencendo' && (
+        <div className="flex flex-wrap gap-2 mb-4">
           <Link to="/mensalidade">
             <div className="flex items-center gap-1.5 bg-amber-light text-amber text-xs font-semibold rounded-full pl-2.5 pr-3 py-1.5 hover:brightness-95 active:scale-[0.97] transition-all cursor-pointer">
               <AlertTriangle size={14} className="shrink-0" />
               Mensalidade vence em breve
             </div>
           </Link>
-        )}
-      </div>
+        </div>
+      )}
 
       <div className={`grid grid-cols-1 gap-4 mb-4 ${statusMensalidade === 'atrasado' ? '' : 'sm:grid-cols-2'}`}>
         {statusMensalidade !== 'atrasado' && (

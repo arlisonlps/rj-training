@@ -6,7 +6,6 @@ import Loading from './components/Loading'
 import Layout from './layouts/Layout'
 import AlunoLayout from './layouts/AlunoLayout'
 import Login from './pages/auth/Login'
-import Cadastro from './pages/auth/Cadastro'
 import AguardandoAprovacao from './pages/auth/AguardandoAprovacao'
 import Home from './pages/admin/Home'
 import AlunosLista from './pages/admin/alunos/AlunosLista'
@@ -16,31 +15,15 @@ import Treinos from './pages/admin/treinos/Treinos'
 import TreinoHorario from './pages/admin/treinos/TreinoHorario'
 import MensalidadesMeses from './pages/admin/mensalidades/MensalidadesMeses'
 import MensalidadeDetalhe from './pages/admin/mensalidades/MensalidadeDetalhe'
-import Aprovacoes from './pages/admin/Aprovacoes'
 import Eventos from './pages/admin/eventos/Eventos'
 import EventoForm from './pages/admin/eventos/EventoForm'
 import EventoDetalhe from './pages/admin/eventos/EventoDetalhe'
 import Avisos from './pages/admin/avisos/Avisos'
 import Frequencia from './pages/admin/frequencia/Frequencia'
 import AlunoHome from './pages/aluno/AlunoHome'
-import AlunoHorario from './pages/aluno/AlunoHorario'
 import AlunoMensalidade from './pages/aluno/AlunoMensalidade'
 import AlunoPeso from './pages/aluno/AlunoPeso'
 import AlunoEventos from './pages/aluno/AlunoEventos'
-
-function extrairDadosPendentes() {
-  const pendenteStr = localStorage.getItem('cadastro_pendente')
-  if (!pendenteStr) return null
-
-  const pendente = JSON.parse(pendenteStr)
-  return {
-    nome: pendente.nomeCompleto,
-    cpf: pendente.cpf,
-    whatsapp: pendente.whatsapp,
-    nascimento: pendente.nascimento,
-    posicao: pendente.posicao,
-  }
-}
 
 function App() {
   const [session, setSession] = useState(null)
@@ -80,41 +63,25 @@ function App() {
     setCarregandoPerfil(true)
     setErroCadastro('')
 
-    const { data: perfilExistente } = await supabase
-      .from('perfil_usuario')
-      .select('papel, status, aluno_id')
-      .eq('user_id', session.user.id)
-      .maybeSingle()
+    const buscarPerfil = () =>
+      supabase
+        .from('perfil_usuario')
+        .select('papel, status, aluno_id')
+        .eq('user_id', session.user.id)
+        .maybeSingle()
 
+    let { data: perfilExistente } = await buscarPerfil()
+
+    // Primeiro acesso: liga o login ao cadastro feito pelo professor, pelo e-mail
     if (!perfilExistente) {
-      const pendente = extrairDadosPendentes()
+      const { data: resultado, error } = await supabase.rpc('vincular_meu_acesso')
 
-      if (pendente) {
-        const { data: resultado, error } = await supabase.rpc('cadastrar_aluno_pendente', {
-          p_nome: pendente.nome,
-          p_cpf: pendente.cpf,
-          p_whatsapp: pendente.whatsapp,
-          p_nascimento: pendente.nascimento,
-          p_posicao: pendente.posicao,
-        })
-
-        if (error) {
-          setErroCadastro(error.message)
-        } else if (resultado && resultado.startsWith('ERRO')) {
-          setErroCadastro(resultado.replace('ERRO: ', ''))
-        } else {
-          localStorage.removeItem('cadastro_pendente')
-        }
-
-        const { data: perfilNovo } = await supabase
-          .from('perfil_usuario')
-          .select('papel, status, aluno_id')
-          .eq('user_id', session.user.id)
-          .maybeSingle()
-
-        setPerfil(perfilNovo)
-        setCarregandoPerfil(false)
-        return
+      if (error) {
+        setErroCadastro('Não foi possível verificar seu cadastro. Tente novamente.')
+      } else if (resultado && resultado.startsWith('ERRO')) {
+        if (resultado !== 'ERRO: E-mail não cadastrado.') setErroCadastro(resultado.replace('ERRO: ', ''))
+      } else {
+        ;({ data: perfilExistente } = await buscarPerfil())
       }
     }
 
@@ -140,7 +107,6 @@ function App() {
   if (!session) {
     return (
       <Routes>
-        <Route path="/cadastro" element={<Cadastro />} />
         <Route path="*" element={<Login />} />
       </Routes>
     )
@@ -182,7 +148,6 @@ function App() {
             <AlunoLayout>
               <Routes>
                 <Route path="/" element={<AlunoHome />} />
-                <Route path="/horario" element={<AlunoHorario />} />
                 <Route path="/mensalidade" element={<AlunoMensalidade />} />
                 <Route path="/peso" element={<AlunoPeso />} />
                 <Route path="/eventos" element={<AlunoEventos />} />
@@ -212,7 +177,6 @@ function App() {
               <Route path="/treinos/:dia" element={<TreinoHorario />} />
               <Route path="/mensalidades" element={<MensalidadesMeses />} />
               <Route path="/mensalidades/:mes" element={<MensalidadeDetalhe />} />
-              <Route path="/aprovacoes" element={<Aprovacoes />} />
               <Route path="/eventos" element={<Eventos />} />
               <Route path="/eventos/novo" element={<EventoForm />} />
               <Route path="/eventos/:id" element={<EventoDetalhe />} />

@@ -16,6 +16,7 @@ function AlunoForm() {
 
   const [nome, setNome] = useState('')
   const [cpf, setCpf] = useState('')
+  const [email, setEmail] = useState('')
   const [nascimento, setNascimento] = useState('')
   const [posicao, setPosicao] = useState('')
   const [peso, setPeso] = useState('')
@@ -42,6 +43,7 @@ function AlunoForm() {
     }
     setNome(data.nome || '')
     setCpf(data.cpf || '')
+    setEmail(data.email || '')
     setNascimento(data.nascimento || '')
     setPosicao(data.posicao || '')
     setPeso(data.peso || '')
@@ -95,9 +97,16 @@ function AlunoForm() {
       alturaNumero = Number(alturaNormalizada)
     }
 
+    const emailLimpo = email.trim().toLowerCase()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailLimpo)) {
+      alert('E-mail inválido. Informe o e-mail Google (Gmail) que o aluno usa para entrar no app.')
+      return
+    }
+
     const dados = {
       nome,
       cpf,
+      email: emailLimpo,
       nascimento: nascimento || null,
       posicao,
       altura: alturaNumero,
@@ -116,14 +125,18 @@ function AlunoForm() {
     if (editando) {
       ; ({ error } = await supabase.from('aluno').update(dados).eq('id', id))
     } else {
-      const { data: criado, error: erroInsert } = await supabase.from('aluno').insert(dados).select('id').single()
+      const { data: criado, error: erroInsert } = await supabase.from('aluno').insert({ ...dados, ativo: true }).select('id').single()
       error = erroInsert
       alunoId = criado?.id
     }
 
     if (error) {
       if (error.code === '23505') {
-        alert('Já existe um aluno cadastrado com esse CPF.')
+        alert(
+          error.message.includes('email')
+            ? 'Já existe um aluno cadastrado com esse e-mail.'
+            : 'Já existe um aluno cadastrado com esse CPF.'
+        )
       } else if (error.code === '22003') {
         alert('Peso ou altura fora do intervalo permitido. Confira se a altura está em metros (ex: 1.90) e o peso em kg.')
       } else {
@@ -174,6 +187,11 @@ function AlunoForm() {
         <label className={rotuloBase}>
           CPF
           <input className={campoBase} type="text" value={cpf} onChange={(e) => setCpf(e.target.value)} placeholder="Somente números" required />
+        </label>
+        <label className={rotuloBase}>
+          E-mail Google (Gmail)
+          <input className={campoBase} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="aluno@gmail.com" required />
+          <span className="text-[10px] font-normal text-ink/50 normal-case">O aluno entra no app com este e-mail.</span>
         </label>
         <label className={rotuloBase}>
           Nascimento

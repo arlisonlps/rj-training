@@ -12,10 +12,10 @@ function AguardandoAprovacao({ tipo, erro, onTentarNovamente }) {
     tipo === 'desativado'
       ? 'Seu acesso está desativado. Favor, entre em contato com seu professor.'
       : tipo === 'aluno'
-      ? 'Seu cadastro está pendente de aprovação pela equipe RJ Training. Aguarde para fazer login!'
+      ? 'Seu acesso ainda não foi liberado. Fale com seu professor.'
       : erro
-        ? `Não foi possível finalizar seu cadastro: ${erro}`
-        : 'Você não possui uma conta cadastrada com esse G-mail. Favor, verifique se seu endereço de e-mail está correto e tente novamente.'
+        ? `Não foi possível entrar: ${erro}`
+        : 'Esse e-mail não está cadastrado no RJ Training. Peça ao seu professor para conferir o e-mail do seu cadastro e tente novamente.'
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-cream px-4">

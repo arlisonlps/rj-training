@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom'
-import { Home, CalendarDays, Wallet, Scale, LogOut, PartyPopper } from 'lucide-react'
+import { Home, Wallet, Scale, LogOut, PartyPopper } from 'lucide-react'
 import { supabase } from '../lib/supabaseClient'
 import logo from '../assets/logo.png'
 import SeletorTema from '../components/SeletorTema'
@@ -11,7 +11,6 @@ import ModalInstalar from '../components/ModalInstalar'
 
 const itensPrincipais = [
   { to: '/', label: 'Início', icon: Home, end: true },
-  { to: '/horario', label: 'Horário', icon: CalendarDays },
   { to: '/mensalidade', label: 'Mensal.', icon: Wallet },
 ]
 

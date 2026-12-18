@@ -173,7 +173,7 @@ function Frequencia() {
   async function copiarRanking() {
     const texto = [
       `Frequência de ${tituloPeriodo} (${esperados.length} treinos)`,
-      ...visiveis.map((l, i) => `${i + 1}. ${l.nome} — ${l.percentual}% (${l.presentes}/${l.esperados})`),
+      ...visiveis.map((l, i) => `${i + 1}. ${l.nome} — ${l.presentes} ${l.presentes === 1 ? 'presença' : 'presenças'}`),
     ].join('\n')
 
     try {
@@ -236,7 +236,7 @@ function Frequencia() {
             <div className="flex items-center gap-2 text-xs text-ink/60">
               <CalendarCheck size={14} className="text-campo shrink-0" />
               {esperados.length} {esperados.length === 1 ? 'treino considerado' : 'treinos considerados'}
-              {periodoEmAndamento ? ' (até ontem)' : ''}
+              {periodoEmAndamento ? ' (até hoje)' : ''}
             </div>
             <button
               type="button"
@@ -266,13 +266,13 @@ function Frequencia() {
                       <span className="min-w-0">
                         <span className="block font-semibold text-sm truncate">{linha.nome}</span>
                         <span className="block text-xs text-ink/50">
-                          {linha.presentes} de {linha.esperados} treinos
+                          {linha.presentes} {linha.presentes === 1 ? 'presença' : 'presenças'}
                           {idsAtrasados.has(linha.alunoId) && <span className="ml-2 font-bold text-brick">MENSALIDADE ATRASADA</span>}
                         </span>
                       </span>
                     </span>
                     <span className="flex items-center gap-2 shrink-0">
-                      <span className="text-base font-bold text-campo-dark">{linha.percentual}%</span>
+                      <span className="text-base font-bold text-campo-dark">{linha.presentes}</span>
                       <ChevronDown size={16} className={`text-ink/40 transition-transform ${expandido ? 'rotate-180' : ''}`} />
                     </span>
                   </button>

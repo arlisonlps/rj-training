@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabaseClient'
 import logo from '../../assets/logo.png'
 import SeletorTema from '../../components/SeletorTema'
@@ -18,7 +17,7 @@ function Login() {
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
           <img src={logo} alt="RJ Training" className="h-28 w-auto mx-auto" />
-          <p className="text-sm text-ink/60 mt-1">Painel administrativo</p>
+          <p className="text-sm text-ink/60 mt-1">Acesse sua conta</p>
         </div>
 
         <div className="bg-surface rounded-2xl shadow-sm border border-border p-8">
@@ -35,11 +34,8 @@ function Login() {
             Entrar com Google
           </button>
 
-          <p className="text-center text-sm text-ink/60 mt-6">
-            Não tem conta?{' '}
-            <Link to="/cadastro" className="text-campo-dark font-semibold hover:underline">
-              Criar uma conta
-            </Link>
+          <p className="text-center text-xs text-ink/50 mt-5">
+            Entre com o Google usando o e-mail que o seu professor cadastrou.
           </p>
         </div>
 

@@ -142,7 +142,7 @@ function Home() {
     })
 
     setRankingFrequencia(
-      linhas.filter((l) => l.percentual > 0).slice(0, 5).map((l) => ({ nome: l.nome, percentual: l.percentual }))
+      linhas.filter((l) => l.presentes > 0).slice(0, 5).map((l) => ({ nome: l.nome, presentes: l.presentes }))
     )
   }
 
@@ -189,7 +189,7 @@ function Home() {
                 </span>
                 <span className="font-medium">{r.nome}</span>
               </span>
-              <span className="text-campo-dark font-bold">{r.percentual}%</span>
+              <span className="text-campo-dark font-bold">{r.presentes} {r.presentes === 1 ? 'presença' : 'presenças'}</span>
             </li>
           ))}
         </ul>

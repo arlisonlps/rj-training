@@ -41,7 +41,6 @@ test('período de 3 meses soma os treinos de cada mês', () => {
 
   const ana = linhas.find((l) => l.alunoId === 'a')
   assert.equal(ana.presentes, 3)
-  assert.equal(ana.percentual, 8)
   assert.equal(linhas.find((l) => l.alunoId === 'b').presentes, 1)
 })
 
@@ -60,7 +59,7 @@ test('ano inteiro conta só os treinos que já passaram', () => {
     alunos: [],
     registros: [],
   })
-  assert.ok(esperados.every((dia) => dia < '2026-10-12'))
+  assert.ok(esperados.every((dia) => dia <= '2026-10-12'))
   assert.ok(esperados.length > 100)
 })
 
@@ -71,9 +70,10 @@ test('mês fechado conta todas as terças, quartas e quintas', () => {
   assert.equal(dias.at(-1), '2026-10-29')
 })
 
-test('mês em andamento conta só até ontem', () => {
+test('mês em andamento conta até hoje, inclusive', () => {
   assert.deepEqual(diasEsperadosDoMes(2026, 10, '2026-10-12'), ['2026-10-01', '2026-10-06', '2026-10-07', '2026-10-08'])
-  assert.deepEqual(diasEsperadosDoMes(2026, 10, '2026-10-01'), [])
+  assert.deepEqual(diasEsperadosDoMes(2026, 10, '2026-10-01'), ['2026-10-01'])
+  assert.deepEqual(diasEsperadosDoMes(2026, 10, '2026-09-30'), [])
   assert.deepEqual(diasEsperadosDoMes(2026, 11, '2026-10-12'), [])
 })
 
@@ -87,7 +87,7 @@ test('a busca do mês começa 7 dias antes, para pegar a semana que vem do mês 
   assert.deepEqual(limitesDaBuscaDoMes(2026, 10), { de: '2026-09-24', ate: '2026-10-31' })
 })
 
-test('percentual, presenças e dias presentes de um mês passado', () => {
+test('presenças e dias presentes de um mês passado', () => {
   const alunos = [{ id: 'a', nome: 'Ana' }, { id: 'b', nome: 'Bia' }, { id: 'c', nome: 'Caio' }]
   const registros = [
     { aluno_id: 'a', semana_referencia: '2026-09-28', dia_semana: 'quinta' },
@@ -102,7 +102,6 @@ test('percentual, presenças e dias presentes de um mês passado', () => {
   assert.equal(esperados.length, 13)
   const ana = linhas.find((l) => l.alunoId === 'a')
   assert.equal(ana.presentes, 2)
-  assert.equal(ana.percentual, 15)
   assert.deepEqual(ana.dias.filter((d) => d.presente).map((d) => d.data), ['2026-10-01', '2026-10-06'])
 
   assert.equal(linhas.find((l) => l.alunoId === 'b').presentes, 1)
@@ -110,7 +109,7 @@ test('percentual, presenças e dias presentes de um mês passado', () => {
   assert.deepEqual(linhas.map((l) => l.alunoId), ['a', 'b', 'c'])
 })
 
-test('empate no percentual desempata pelos últimos 3 treinos e depois pelo nome', () => {
+test('empate na contagem desempata pelos últimos 3 treinos e depois pelo nome', () => {
   const alunos = [{ id: 'z', nome: 'Zeca' }, { id: 'a', nome: 'Ana' }, { id: 'b', nome: 'Bia' }]
   const registros = [
     { aluno_id: 'z', semana_referencia: '2026-10-26', dia_semana: 'quinta' },
@@ -120,11 +119,11 @@ test('empate no percentual desempata pelos últimos 3 treinos e depois pelo nome
 
   const { linhas } = calcularFrequenciaDoMes({ ano: 2026, mes: 10, hoje: '2026-11-01', alunos, registros })
 
-  assert.ok(linhas.every((l) => l.percentual === 8))
+  assert.ok(linhas.every((l) => l.presentes === 1))
   assert.deepEqual(linhas.map((l) => l.nome), ['Zeca', 'Ana', 'Bia'])
 })
 
-test('mês sem treinos esperados não divide por zero', () => {
+test('mês sem treinos esperados fica com zero presenças', () => {
   const { esperados, linhas } = calcularFrequenciaDoMes({
     ano: 2026,
     mes: 12,
@@ -133,5 +132,5 @@ test('mês sem treinos esperados não divide por zero', () => {
     registros: [],
   })
   assert.equal(esperados.length, 0)
-  assert.equal(linhas[0].percentual, 0)
+  assert.equal(linhas[0].presentes, 0)
 })

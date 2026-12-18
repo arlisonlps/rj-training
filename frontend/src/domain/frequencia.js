@@ -41,7 +41,7 @@ export function diasEsperadosDoMes(ano, mes, hoje) {
     const data = new Date(ano, mes - 1, dia)
     if (!DIAS_DE_TREINO.includes(data.getDay())) continue
     const chave = chaveDia(data)
-    if (chave < hoje) dias.push(chave)
+    if (chave <= hoje) dias.push(chave)
   }
   return dias
 }
@@ -77,12 +77,11 @@ export function calcularFrequenciaDoPeriodo({ de, ate, hoje, alunos, registros }
         nome: aluno.nome,
         presentes: presentes.size,
         esperados: esperados.length,
-        percentual: esperados.length === 0 ? 0 : Math.round((presentes.size / esperados.length) * 100),
         recentes: ultimosTreinos.filter((dia) => presentes.has(dia)).length,
         dias: esperados.map((dia) => ({ data: dia, presente: presentes.has(dia) })),
       }
     })
-    .sort((a, b) => b.percentual - a.percentual || b.recentes - a.recentes || a.nome.localeCompare(b.nome))
+    .sort((a, b) => b.presentes - a.presentes || b.recentes - a.recentes || a.nome.localeCompare(b.nome))
 
   return { esperados, linhas }
 }

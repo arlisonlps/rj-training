@@ -1,11 +1,10 @@
 import { NavLink, useNavigate } from 'react-router-dom'
-import { Home, Users, CalendarDays, Wallet, UserCheck, LogOut, PartyPopper, Megaphone, CalendarCheck } from 'lucide-react'
+import { Home, Users, CalendarDays, Wallet, LogOut, PartyPopper, Megaphone, CalendarCheck } from 'lucide-react'
 import { supabase } from '../lib/supabaseClient'
 import logo from '../assets/logo.png'
 import SeletorTema from '../components/SeletorTema'
 import Rodape from '../components/Rodape'
 import MenuMais from '../components/MenuMais'
-import ModalAprovacoesPendentes from '../components/ModalAprovacoesPendentes'
 import ModalAniversariantes from '../components/ModalAniversariantes'
 
 const itensPrincipais = [
@@ -16,7 +15,6 @@ const itensPrincipais = [
 
 const itensMais = [
   { to: '/mensalidades', label: 'Mensal.', icon: Wallet },
-  { to: '/aprovacoes', label: 'Aprovar', icon: UserCheck },
   { to: '/eventos', label: 'Eventos', icon: PartyPopper },
   { to: '/avisos', label: 'Avisos', icon: Megaphone },
   { to: '/frequencia', label: 'Frequência', icon: CalendarCheck },
@@ -32,7 +30,6 @@ function Layout({ children }) {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <ModalAprovacoesPendentes />
       <ModalAniversariantes />
       <div className="flex items-center justify-between bg-header text-white px-4 md:px-8 py-3 sticky top-0 z-20">
         <img src={logo} alt="RJ Training" className="h-10 w-auto" />
