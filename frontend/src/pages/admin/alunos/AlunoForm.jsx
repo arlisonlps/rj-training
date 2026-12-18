@@ -24,7 +24,7 @@ function AlunoForm() {
   const [telefone, setTelefone] = useState('')
   const [diaVencimento, setDiaVencimento] = useState('')
   const [diaVencimentoOriginal, setDiaVencimentoOriginal] = useState('')
-  const [valorMensalidade, setValorMensalidade] = useState('')
+  const [valorContrato, setValorContrato] = useState('')
   const [mensalidadeBloqueada, setMensalidadeBloqueada] = useState(false)
   const [pesoBloqueado, setPesoBloqueado] = useState(false)
   const [carregando, setCarregando] = useState(editando)
@@ -52,8 +52,8 @@ function AlunoForm() {
     setTelefone(data.telefone || '')
     setDiaVencimento(data.dia_vencimento || '')
     setDiaVencimentoOriginal(data.dia_vencimento || '')
-    setValorMensalidade(data.valor_mensalidade || '')
     setMensalidadeBloqueada(Boolean(data.mensalidade_bloqueada))
+    setValorContrato(data.valor_mensalidade || '')
     setCarregando(false)
   }
 
@@ -117,7 +117,6 @@ function AlunoForm() {
 
     if (!mensalidadeBloqueada) {
       dados.dia_vencimento = diaVencimento ? Number(diaVencimento) : null
-      dados.valor_mensalidade = valorMensalidade ? Number(valorMensalidade) : null
     }
 
     let error
@@ -244,21 +243,13 @@ function AlunoForm() {
             <span className="text-[10px] font-normal text-ink/50 normal-case">Bloqueado por contrato</span>
           )}
         </label>
-        <label className={rotuloBase}>
-          Valor
-          <input
-            className={`${campoBase} disabled:opacity-50 disabled:cursor-not-allowed`}
-            type="number"
-            step="0.01"
-            value={valorMensalidade}
-            onChange={(e) => setValorMensalidade(e.target.value)}
-            disabled={mensalidadeBloqueada}
-            required
-          />
-          {mensalidadeBloqueada && (
-            <span className="text-[10px] font-normal text-ink/50 normal-case">Bloqueado por contrato</span>
-          )}
-        </label>
+        {mensalidadeBloqueada && (
+          <label className={rotuloBase}>
+            Valor (contrato)
+            <input className={`${campoBase} disabled:opacity-50 disabled:cursor-not-allowed`} type="number" value={valorContrato} disabled />
+            <span className="text-[10px] font-normal text-ink/50 normal-case">Bloqueado por contrato, sem desconto.</span>
+          </label>
+        )}
       </form>
     </div>
   )

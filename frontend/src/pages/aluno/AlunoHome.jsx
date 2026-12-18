@@ -4,7 +4,7 @@ import { useAutoAnimate } from '@formkit/auto-animate/react'
 import { Wallet, Scale, Copy, Check, AlertTriangle } from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient'
 import { PIX_CHAVE, PIX_NOME, PIX_BANCO } from '../../lib/pix'
-import { valorComJuro, statusDaMensalidade } from '../../domain/mensalidade'
+import { valorAPagar, statusDaMensalidade, pagamentoAntecipado } from '../../domain/mensalidade'
 
 function selo(status) {
   if (status === 'pago') return 'bg-sucesso-light text-sucesso'
@@ -48,7 +48,7 @@ function AlunoHome() {
       const mesReferencia = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-01`
       const { data: mensalidadeData } = await supabase
         .from('mensalidade')
-        .select('*')
+        .select('*, aluno(mensalidade_bloqueada)')
         .eq('aluno_id', perfil.aluno_id)
         .eq('mes_referencia', mesReferencia)
         .maybeSingle()
@@ -120,9 +120,12 @@ function AlunoHome() {
               </div>
               {mensalidade ? (
                 <>
-                  <div className="text-lg font-bold mb-1">R$ {valorComJuro(mensalidade, statusMensalidade)}</div>
+                  <div className="text-lg font-bold mb-1">R$ {valorAPagar(mensalidade, statusMensalidade)}</div>
                   {statusMensalidade === 'atrasado' && (
                     <p className="text-[11px] text-brick font-medium mb-1">Inclui juro por atraso</p>
+                  )}
+                  {statusMensalidade !== 'pago' && pagamentoAntecipado(mensalidade) && (
+                    <p className="text-[11px] text-campo-dark font-medium mb-1">Desconto por pagamento antecipado</p>
                   )}
                   <span className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded transition-all duration-300 ${selo(statusMensalidade)}`}>
                     {statusMensalidade.toUpperCase()}

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Calendar, Search, MessageCircle, Check } from 'lucide-react'
 import { supabase } from '../../../lib/supabaseClient'
 import { gerarMensalidadesDoMesAtual } from '../../../lib/mensalidade'
-import { valorComJuro, statusDaMensalidade, hojeEmBelem } from '../../../domain/mensalidade'
+import { valorAPagar, statusDaMensalidade, hojeEmBelem } from '../../../domain/mensalidade'
 import { formatarData } from '../../../lib/data'
 import Loading from '../../../components/Loading'
 
@@ -32,7 +32,7 @@ function borda(status) {
 function linkWhatsapp(m, status) {
   const mensagem = status === 'vencendo'
     ? `Olá ${m.aluno.nome}, sua mensalidade vence dia ${formatarData(m.data_vencimento)}, faça o pagamento para evitar atrasos!`
-    : `Olá ${m.aluno.nome}, sua mensalidade está em atraso e já inclui juro. Valor atualizado: R$ ${valorComJuro(m, status)}. Poderia regularizar o pagamento?`
+    : `Olá ${m.aluno.nome}, sua mensalidade está em atraso e já inclui juro. Valor atualizado: R$ ${valorAPagar(m, status)}. Poderia regularizar o pagamento?`
   return `https://wa.me/${m.aluno.telefone}?text=${encodeURIComponent(mensagem)}`
 }
 
@@ -64,7 +64,7 @@ function MensalidadesMeses() {
 
     const { data, error } = await supabase
       .from('mensalidade')
-      .select('*, aluno(nome, telefone)')
+      .select('*, aluno(nome, telefone, mensalidade_bloqueada)')
       .gte('mes_referencia', `${filtroAno}-01-01`)
       .lt('mes_referencia', `${Number(filtroAno) + 1}-01-01`)
       .order('data_vencimento', { ascending: false })
@@ -81,7 +81,7 @@ function MensalidadesMeses() {
 
   async function marcarComoPago(m, status) {
     const dados = { status: 'pago', data_pagamento: hojeEmBelem() }
-    if (status === 'atrasado') dados.valor = valorComJuro(m, status)
+    dados.valor = valorAPagar(m, status)
 
     const { error } = await supabase
       .from('mensalidade')
@@ -176,7 +176,7 @@ function MensalidadesMeses() {
                 <div>
                   <div className="font-semibold text-sm">{m.aluno?.nome}</div>
                   <div className="text-xs text-ink/50 mt-0.5">
-                    {nomeDoMes(m.mes_referencia)} — R$ {valorComJuro(m, status)}{status === 'atrasado' ? ' (com juro)' : ''} — vence {formatarData(m.data_vencimento)}
+                    {nomeDoMes(m.mes_referencia)} — R$ {valorAPagar(m, status)}{status === 'atrasado' ? ' (com juro)' : ''} — vence {formatarData(m.data_vencimento)}
                   </div>
                   <span className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded mt-1.5 ${selo(status)}`}>
                     {status.toUpperCase()}

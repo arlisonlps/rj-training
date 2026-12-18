@@ -4,6 +4,7 @@ import { ArrowLeft, Scale, Pencil, UserX, UserCheck, Trash2, Check, X } from 'lu
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import { supabase } from '../../../lib/supabaseClient'
 import { formatarData } from '../../../lib/data'
+import { VALOR_MENSALIDADE } from '../../../domain/mensalidade'
 import Loading from '../../../components/Loading'
 
 function iniciais(nome) {
@@ -203,7 +204,7 @@ function AlunoVisualizar() {
           <Campo rotulo="Altura" valor={aluno.altura ? `${aluno.altura} m` : null} />
           <Campo rotulo="WhatsApp" valor={aluno.telefone} />
           <Campo rotulo="Vencimento" valor={`Dia ${aluno.dia_vencimento}`} />
-          <Campo rotulo="Valor" valor={`R$ ${aluno.valor_mensalidade}`} />
+          <Campo rotulo="Valor" valor={`R$ ${aluno.mensalidade_bloqueada ? aluno.valor_mensalidade : VALOR_MENSALIDADE}`} />
         </div>
       </div>
 

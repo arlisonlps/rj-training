@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import { ArrowLeft, MessageCircle, Check, Pencil, X } from 'lucide-react'
 import { supabase } from '../../../lib/supabaseClient'
 import { formatarData } from '../../../lib/data'
-import { valorComJuro, statusDaMensalidade, hojeEmBelem } from '../../../domain/mensalidade'
+import { valorAPagar, statusDaMensalidade, hojeEmBelem } from '../../../domain/mensalidade'
 import Loading from '../../../components/Loading'
 
 function nomeDoMes(mesReferencia) {
@@ -48,7 +48,7 @@ function MensalidadeDetalhe() {
   async function buscarMensalidades() {
     const { data, error } = await supabase
       .from('mensalidade')
-      .select('*, aluno(nome, telefone)')
+      .select('*, aluno(nome, telefone, mensalidade_bloqueada)')
       .eq('mes_referencia', mes)
       .order('data_vencimento')
 
@@ -88,7 +88,7 @@ function MensalidadeDetalhe() {
 
   async function marcarComoPago(m, status) {
     const dados = { status: 'pago', data_pagamento: hojeEmBelem() }
-    if (status === 'atrasado') dados.valor = valorComJuro(m, status)
+    dados.valor = valorAPagar(m, status)
 
     const { error } = await supabase
       .from('mensalidade')
@@ -105,7 +105,7 @@ function MensalidadeDetalhe() {
   function linkWhatsapp(m, status) {
     const mensagem = status === 'vencendo'
       ? `Fala ${m.aluno.nome}, sua mensalidade vence dia ${formatarData(m.data_vencimento)}, faça o pagamento para evitar atrasos!`
-      : `Fala ${m.aluno.nome}, Verifiquei que sua mensalidade está em atraso e já inclui juro. Valor atualizado: R$ ${valorComJuro(m, status)}. Vamos regularizar o pagamento?`
+      : `Fala ${m.aluno.nome}, Verifiquei que sua mensalidade está em atraso e já inclui juro. Valor atualizado: R$ ${valorAPagar(m, status)}. Vamos regularizar o pagamento?`
     return `https://wa.me/${m.aluno.telefone}?text=${encodeURIComponent(mensagem)}`
   }
 
@@ -174,7 +174,7 @@ function MensalidadeDetalhe() {
                   </div>
                 ) : (
                   <div className="text-xs text-ink/50 mt-0.5 flex items-center gap-1.5">
-                    R$ {valorComJuro(m, status)}{status === 'atrasado' ? ' (com juro)' : ''} — vence {formatarData(m.data_vencimento)}
+                    R$ {valorAPagar(m, status)}{status === 'atrasado' ? ' (com juro)' : ''} — vence {formatarData(m.data_vencimento)}
                     <button
                       type="button"
                       onClick={() => iniciarEdicaoData(m)}

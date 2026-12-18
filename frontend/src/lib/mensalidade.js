@@ -1,5 +1,5 @@
 import { supabase } from './supabaseClient'
-import { hojeEmBelem } from '../domain/mensalidade'
+import { hojeEmBelem, VALOR_MENSALIDADE } from '../domain/mensalidade'
 
 function ultimoDiaDoMes(ano, mes) {
   return new Date(ano, mes, 0).getDate()
@@ -21,7 +21,8 @@ export async function gerarMensalidadesDoMesAtual() {
   const mesReferencia = `${ano}-${doisDigitos(mes)}-01`
 
   for (const aluno of alunosAtivos) {
-    if (!aluno.dia_vencimento || !aluno.valor_mensalidade) continue
+    const valor = aluno.mensalidade_bloqueada ? aluno.valor_mensalidade : VALOR_MENSALIDADE
+    if (!aluno.dia_vencimento || !valor) continue
 
     const dia = Math.min(aluno.dia_vencimento, ultimoDiaDoMes(ano, mes))
     const dataVencimentoStr = `${ano}-${doisDigitos(mes)}-${doisDigitos(dia)}`
@@ -31,7 +32,7 @@ export async function gerarMensalidadesDoMesAtual() {
         aluno_id: aluno.id,
         mes_referencia: mesReferencia,
         data_vencimento: dataVencimentoStr,
-        valor: aluno.valor_mensalidade,
+        valor,
         status: 'pendente',
       },
       { onConflict: 'aluno_id,mes_referencia', ignoreDuplicates: true }

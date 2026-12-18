@@ -4,7 +4,7 @@ import { Copy, Check } from 'lucide-react'
 import { supabase } from '../../lib/supabaseClient'
 import { formatarData } from '../../lib/data'
 import { PIX_CHAVE, PIX_NOME, PIX_BANCO } from '../../lib/pix'
-import { valorComJuro, statusDaMensalidade } from '../../domain/mensalidade'
+import { valorAPagar, statusDaMensalidade, pagamentoAntecipado, limiteDoDesconto } from '../../domain/mensalidade'
 
 function BotaoPix({ copiado, onClick }) {
   const [ref] = useAutoAnimate()
@@ -69,7 +69,7 @@ function AlunoMensalidade() {
 
       const { data } = await supabase
         .from('mensalidade')
-        .select('*')
+        .select('*, aluno(mensalidade_bloqueada)')
         .eq('aluno_id', perfil.aluno_id)
         .in('mes_referencia', meses)
         .order('mes_referencia', { ascending: false })
@@ -108,9 +108,14 @@ function AlunoMensalidade() {
                 {nomeDoMes(m.mes_referencia)}
               </div>
               <div className="text-sm text-ink/50 mb-1">Vencimento: {formatarData(m.data_vencimento)}</div>
-              <div className="text-lg font-bold mb-1">R$ {valorComJuro(m, status)}</div>
+              <div className="text-lg font-bold mb-1">R$ {valorAPagar(m, status)}</div>
               {status === 'atrasado' && (
                 <p className="text-[11px] text-brick font-medium mb-2">Inclui juro por atraso</p>
+              )}
+              {status !== 'pago' && pagamentoAntecipado(m) && (
+                <p className="text-[11px] text-campo-dark font-medium mb-2">
+                  Desconto por pagamento antecipado, válido até {formatarData(limiteDoDesconto(m))}. No dia do vencimento: R$ {Number(m.valor)}
+                </p>
               )}
               <span className={`inline-block text-xs font-bold px-2.5 py-1 rounded transition-all duration-300 ${selo(status)}`}>
                 {status.toUpperCase()}
