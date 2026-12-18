@@ -72,6 +72,9 @@ async function enviarPara(
 // Manter igual a JURO_ATRASO_MENSAL em frontend/src/lib/mensalidade.js
 const JURO_ATRASO_MENSAL = 15
 const DIAS_DE_LEMBRETE_ATRASO = [1, 3, 7]
+// Manter igual a VALOR_MENSALIDADE_ANTECIPADA e PRIMEIRO_MES_DA_TABELA_NOVA em frontend/src/domain/mensalidade.js
+const VALOR_MENSALIDADE_ANTECIPADA = 110
+const PRIMEIRO_MES_DA_TABELA_NOVA = '2027-01-01'
 
 function valorComJuro(valor: number, diasAtraso: number): number {
   return Number(valor) + JURO_ATRASO_MENSAL * Math.ceil(diasAtraso / 30)
@@ -86,7 +89,7 @@ async function avisarVencimentos(supabase: SupabaseClient, webpush: WebPush, sim
 
   const { data: mensalidades, error } = await supabase
     .from('mensalidade')
-    .select('aluno_id, valor, data_vencimento, aluno(nome, ativo)')
+    .select('aluno_id, valor, data_vencimento, mes_referencia, aluno(nome, ativo, mensalidade_bloqueada)')
     .neq('status', 'pago')
     .in('data_vencimento', [hoje, emCincoDias, ...diasAtrasoPorData.keys()])
   if (error) throw new Error(`Erro ao ler mensalidades: ${error.message}`)
@@ -94,7 +97,7 @@ async function avisarVencimentos(supabase: SupabaseClient, webpush: WebPush, sim
   const avisos = (mensalidades ?? [])
     .map((m) => {
       const aluno = Array.isArray(m.aluno) ? m.aluno[0] : m.aluno
-      return { ...m, nome: aluno?.nome as string | undefined, ativo: aluno?.ativo as boolean | undefined }
+      return { ...m, nome: aluno?.nome as string | undefined, ativo: aluno?.ativo as boolean | undefined, bloqueada: aluno?.mensalidade_bloqueada as boolean | undefined }
     })
     .filter((m) => m.ativo)
 
@@ -146,7 +149,9 @@ async function avisarVencimentos(supabase: SupabaseClient, webpush: WebPush, sim
       tipo = 'no dia'
       resumo.avisosNoDia++
     } else {
-      corpo = `Sua mensalidade de ${valor} vence dia ${formatarDiaMes(m.data_vencimento)}. Faça o pagamento para evitar atrasos!`
+      corpo = m.mes_referencia >= PRIMEIRO_MES_DA_TABELA_NOVA && !m.bloqueada
+        ? `Sua mensalidade vence dia ${formatarDiaMes(m.data_vencimento)}. Pagando antes do vencimento você ganha desconto: ${formatarValor(VALOR_MENSALIDADE_ANTECIPADA)} (no dia do vencimento, ${valor}).`
+        : `Sua mensalidade de ${valor} vence dia ${formatarDiaMes(m.data_vencimento)}. Faça o pagamento para evitar atrasos!`
       tipo = '5 dias antes'
       resumo.avisosCincoDias++
     }
